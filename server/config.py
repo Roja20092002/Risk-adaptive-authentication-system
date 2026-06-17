@@ -1,16 +1,14 @@
 from typing import Dict, List, Tuple
 
-# =====================================================
-# 🧱 REDIS CONFIGURATION
-# =====================================================
+
+# REDIS CONFIGURATION
 REDIS_HOST = 'localhost'
 REDIS_PORT = 6379
 REDIS_DB = 0
 REDIS_DECODE_RESPONSES = True
 
-# =====================================================
-# ⚙️ RISK MODEL PARAMETERS
-# =====================================================
+
+# RISK MODEL PARAMETERS
 # Heuristic weights (used if ML model unavailable)
 WEIGHTS: Dict[str, float] = {
     'activity': 0.4,
@@ -32,40 +30,28 @@ TTL_MAP: List[Tuple[float, int]] = [
 HYSTERESIS_HIGH: int = 1
 HYSTERESIS_LOW: int = 3
 
-# =====================================================
-# 📊 BASELINE & CPU THRESHOLDS
-# =====================================================
+# BASELINE & CPU THRESHOLDS
 BASELINE_MEAN_ACTIVITY: float = 5.0
 BASELINE_STD_ACTIVITY: float = 1.0
 CPU_ANOMALY_THRESHOLD: float = 80.0
 
-# =====================================================
-# ⏱️ SESSION & TOKEN DEFAULTS
-# =====================================================
+# SESSION & TOKEN DEFAULTS
 DEFAULT_TTL: int = 3600  # seconds
 ACCESS_TOKEN_EXPIRY: int = DEFAULT_TTL
 REFRESH_TOKEN_EXPIRY: int = 86400  # 24 hours
 
-# =====================================================
-# 🪵 LOGGING & FILE PATHS
-# =====================================================
+# LOGGING & FILE PATHS
 DATA_DIR: str = "data"
 HEARTBEAT_LOG_FILE: str = f"{DATA_DIR}/heartbeats_log.csv"
 
-# =====================================================
-# 🧠 ML MODEL PATH
-# =====================================================
+# ML MODEL PATH
 MODEL_PATH: str = "models/risk_model.pkl"  # trained model file
 
-# =====================================================
-# 🧠 DYNAMIC ML RETRAINING SETTINGS
-# =====================================================
+# DYNAMIC ML RETRAINING SETTINGS
 RETRAIN_EVERY: int = 500  # retrain after every N heartbeat records
 ENABLE_DYNAMIC_ML: bool = True  # set False to disable dynamic retraining
 
-# =====================================================
-# 🧪 CLIENT SIMULATION PARAMETERS
-# =====================================================
+# CLIENT SIMULATION PARAMETERS
 NUM_CLIENTS: int = 10
 SCENARIO_DURATION: int = 15   # seconds per test scenario
 HEARTBEAT_DELAY: int = 5      # seconds between heartbeats
