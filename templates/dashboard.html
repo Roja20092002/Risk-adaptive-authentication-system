@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Risk-Adaptive Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f7f9fc;
+      color: #222;
+      text-align: center;
+    }
+    h1 {
+      color: #0056b3;
+      margin-top: 20px;
+    }
+    .chart-box {
+      display: inline-block;
+      width: 45%;
+      margin: 20px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    canvas {
+      width: 100% !important;
+      height: 300px !important;
+    }
+
+    /* Table Styles */
+    table, th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+    th {
+      background-color: #eaf3ff;
+      color: #003366;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    tr:hover {
+      background-color: #e1ecff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Risk-Adaptive Monitoring Dashboard</h1>
+
+  <!-- Charts -->
+  <div class="chart-box">
+    <h3>Risk Distribution</h3>
+    <canvas id="riskChart"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Active Sessions</h3>
+    <canvas id="sessionChart"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Risk Trend (Live)</h3>
+    <canvas id="trendChart"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Load Curve (Clients vs Performance)</h3>
+    <canvas id="loadCurveChart"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Scenario Average Risk</h3>
+    <canvas id="scenarioChart"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Scalability Metrics</h3>
+    <canvas id="scalabilityChart"></canvas>
+  </div>
+
+  <!-- Scalability Summary Table -->
+  <div class="chart-box" style="width:90%;">
+    <h3>📈 Scalability Summary</h3>
+    <table id="summaryTable" style="width:100%; border-collapse: collapse; color: #222;">
+      <thead>
+        <tr>
+          <th>Clients</th>
+          <th>Duration (s)</th>
+          <th>Heartbeats</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Main Dashboard Script -->
+  <script>
+    let charts = {};
+
+    async function loadRiskData() {
+      const res = await fetch("/api/risk");
+      const data = await res.json();
+
+      const riskDist = Object.entries(data.risk_distribution || {});
+      const activeSess = Object.entries(data.active_sessions || {});
+      const scenario = data.scenario_summary || [];
+      const riskTrend = data.risk_trend || [];
+
+// === Risk Trend (with critical markers) ===
+if (riskTrend.length) {
+  const criticalPoints = riskTrend
+    .map((t, i) => (t.risk >= 0.7 ? { x: i, y: t.risk } : null))
+    .filter(Boolean);
+
+  renderChart("trendChart", "line", {
+    labels: riskTrend.map(t => t.timestamp),
+    datasets: [
+      {
+        label: "Average Risk Over Time",
+        data: riskTrend.map(t => t.risk),
+        fill: false,
+        borderColor: "#007bff",
+        backgroundColor: "#007bff",
+        tension: 0.25,
+        pointRadius: 1.5,
+        borderWidth: 1.25
+
+
+      },
+    ]
+  }, {
+    plugins: {
+      // Removed the annotation section (no red threshold line)
+    }
+  });
+}
+
+
+      // === Risk Distribution ===
+      renderChart("riskChart", "doughnut", {
+        labels: riskDist.map(x => x[0]),
+        datasets: [{
+          data: riskDist.map(x => x[1]),
+          backgroundColor: ["#ff0000","#FFA500" ,"#FFEA00",  "#dc3545"]
+        }]
+      });
+
+      // === Active Sessions ===
+      renderChart("sessionChart", "bar", {
+        labels: activeSess.map(x => x[0]),
+        datasets: [{
+          label: "Active Sessions",
+          data: activeSess.map(x => x[1]),
+          backgroundColor: "#008000"
+        }]
+      });
+
+      // === Scenario Average Risk ===
+      if (scenario.length) {
+        renderChart("scenarioChart", "bar", {
+          labels: scenario.map(s => s.scenario),
+          datasets: [{
+            label: "Avg Risk",
+            data: scenario.map(s => s.avg_risk),
+            backgroundColor: "#00008B"
+          }]
+        });
+      }
+    }
+
+    async function loadScalabilityData() {
+      const res = await fetch("/api/scalability");
+      const data = await res.json();
+      if (!data.length) return;
+
+      const clients = data.map(d => d["Clients"]);
+      const durations = data.map(d => d["Duration (s)"]);
+      const heartbeats = data.map(d => d["Heartbeats"]);
+
+      renderChart("scalabilityChart", "bar", {
+        labels: clients,
+        datasets: [
+          { label: "Duration (s)", data: durations, backgroundColor: "#3F00FF" },
+          { label: "Heartbeats", data: heartbeats, backgroundColor: "#FF3131" }
+        ]
+      });
+      // === Load Curve Chart ===
+      renderChart("loadCurveChart", "line", {
+        labels: clients,
+        datasets: [
+          { label: "Duration (s)", data: durations, borderColor: "#007bff", backgroundColor: "#007bff33", fill: true, tension: 0.3 },
+          { label: "Heartbeats", data: heartbeats, borderColor: "#28a745", backgroundColor: "#28a74533", fill: true, tension: 0.3 }
+        ]
+      });
+    }
+
+    // === Scalability Summary Table ===
+    async function loadScalabilitySummary() {
+      const res = await fetch("/api/scalability_summary");
+      const data = await res.json();
+      const tbody = document.querySelector("#summaryTable tbody");
+      tbody.innerHTML = "";
+
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:#666;">No scalability summary available. Run scalability tests first.</td></tr>`;
+        return;
+      }
+
+      data.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row["Clients"]}</td>
+          <td>${row["Duration (s)"].toFixed ? row["Duration (s)"].toFixed(2) : row["Duration (s)"]}</td>
+          <td>${row["Heartbeats"]}</td>
+          <td>${row["Timestamp"]}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderChart(id, type, data, options = {}) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type,
+        data,
+        options: Object.assign({
+          scales: {
+            y: { beginAtZero: true, ticks: { color: "#333" } },
+            x: { ticks: { color: "#333" } }
+          },
+          plugins: {
+            legend: { labels: { color: "#333" } }
+          }
+        }, options)
+      });
+    }
+
+    // Auto-refresh
+    loadRiskData();
+    loadScalabilityData();
+    loadScalabilitySummary();
+    setInterval(loadRiskData, 10000);
+    setInterval(loadScalabilityData, 15000);
+    setInterval(loadScalabilitySummary, 15000);
+  </script>
+</body>
+</html>

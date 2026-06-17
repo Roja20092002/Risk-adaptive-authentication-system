@@ -1,0 +1,135 @@
+Risk-Adaptive Authentication System
+
+Overview:
+Risk-Adaptive Authentication System is an integrated framework based on Zero-Trust principles. It performs continuous risk assessment, adjusts session states, triggers step-up authentication, and retrains itself using behavioral telemetry.
+
+Features:
+•	Flask API (Waitress hosted)
+•	Adaptive Risk Engine
+•	Real-time Dashboard (Chart.js)
+•	Simulation Engine (6 behavior scenarios)
+•	Scalability Testing (10–500 + clients)
+•	Dynamic ML Retraining
+•	Heartbeat Logging (latest + cumulative)
+•	Automated Waitress scaling
+
+Directory Structure:
+RISK_ADAPTIVE/
+│
+├── client/
+│   ├── __init__.py
+│   └── generate_synthetic_data.py
+│
+├── data/
+│   ├── heartbeats_log_all.jsonl
+│   ├── heartbeats_log_latest.jsonl
+│   ├── heartbeats_log.csv
+│   ├── heartbeats_log.jsonl
+│   ├── server.log
+│   └── synthetic_sessions.csv
+│
+├── ml/
+│   ├── __init__.py
+│   └── train_model.py
+│
+├── models/
+│   └── risk_model.pkl
+│
+├── results/
+│   └── analyse_metrics.py
+│
+├── server/
+│   ├── data/
+│   │   ├── metrics/
+│   │   │   ├── scalability_results.csv
+│   │   │   ├── scalability_results.xlsx
+│   │   │   ├── scalability_summary.json
+│   │   │   ├── scenario_metrics_20251203_215000.csv
+│   │   │   ├── scenario_summary_20251203_215000.csv
+│   │   ├── incremental_cache.csv
+│   │   └── last_offset.txt
+│   ├── __init__.py
+│   ├── config.py
+│   ├── dashboard.py
+│   ├── dynamic_train.py
+│   ├── risk_model.py
+│   ├── server.py
+│   └── run_scenarios.py
+│
+├── templates/
+│   └── dashboard.html
+│
+├── tests/
+│   └── plot_metrics.py
+│
+├── venv/
+│   (virtual environment)
+│
+├── risk_adaptive_metrics_20251027_202532.csv
+└── risk_adaptive_metrics_20251027_204832.csv
+
+Installation:
+1. Clone the repository
+git clone <your-repo-url>
+cd risk_adaptive
+2. Create virtual environment and install dependencies
+python -m venv venv
+./venv/Scripts/activate  # Windows
+pip install -r requirements.txt
+3. Start Redis
+In WSL:
+sudo service redis-server start
+# Verify it started:
+redis-cli ping
+# Expected output: PONG
+4. Launch the full system
+python main.py
+This opens server, dashboard, simulator, and scalability test windows.
+
+Running Manually:
+• API Server
+python -m waitress --listen=127.0.0.1:5000 server.server:app
+• Dashboard
+python -m server.dashboard
+• Run Scenarios
+python -m server.run_scenarios
+• Run Scalability Test
+python -m server.scalability_test
+• Dashboard
+Accessible at:
+http://127.0.0.1:5050
+Displays: - Risk distribution - Active sessions - Real-time risk trend - Load curves - Scenario average risk - Scalability results - Spike detection
+
+Simulation Scenarios:
+•	S1_Normal
+•	S2_Drift
+•	S3_IPChange
+•	S4_CPU
+•	S5_Attack
+•	S6_Recovery
+Agents login, send continuous heartbeats, and produce metrics.
+
+Scalability Testing:
+Simulates 10/50/100/500 clients. Saves: - scalability_results.csv - scalability_results.xlsx - scalability_summary.json
+
+Located in:
+server/data/metrics/
+
+Data Logging:
+Latest session (dashboard)
+data/heartbeats_log_latest.jsonl
+
+Cumulative training data:
+data/heartbeats_log_all.jsonl
+
+Troubleshooting:
+• Redis not running
+Start using:
+redis-server
+• Excel error: openpyxl missing
+pip install openpyxl
+• No metrics collected
+Ensure /health returns 200 and clients use 127.0.0.1.
+• High retries at 500 clients
+Add jitter:
+time.sleep(self.heartbeat_delay + random.uniform(0, 0.15))

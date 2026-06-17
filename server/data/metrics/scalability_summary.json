@@ -1,0 +1,26 @@
+[
+  {
+    "Clients": 10,
+    "Duration (s)": 41.053583,
+    "Heartbeats": 50,
+    "Timestamp": "2025-12-03 22:07:53"
+  },
+  {
+    "Clients": 50,
+    "Duration (s)": 42.185362,
+    "Heartbeats": 250,
+    "Timestamp": "2025-12-03 22:08:36"
+  },
+  {
+    "Clients": 100,
+    "Duration (s)": 43.343685,
+    "Heartbeats": 500,
+    "Timestamp": "2025-12-03 22:09:19"
+  },
+  {
+    "Clients": 500,
+    "Duration (s)": 54.738443,
+    "Heartbeats": 2500,
+    "Timestamp": "2025-12-03 22:10:14"
+  }
+]

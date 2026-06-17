@@ -1,0 +1,14 @@
+venv/
+**pycache**/
+*.pyc
+
+*.log
+*.jsonl
+*.csv
+*.xlsx
+
+.vscode/
+.idea/
+
+.DS_Store
+steps.txt
