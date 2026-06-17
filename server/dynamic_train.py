@@ -1,14 +1,3 @@
-"""
-server/dynamic_train.py
------------------------
-Autonomous Incremental Retraining Daemon for RiskAdaptive
-
-✅ Monitors heartbeats log in real time
-✅ Auto-retrains when N new records detected
-✅ Flattens nested JSON safely
-✅ Thread-safe, non-blocking
-"""
-
 import os
 import json
 import time
@@ -21,10 +10,7 @@ from sklearn.preprocessing import StandardScaler
 from datetime import datetime
 from server import config
 
-
-# ================================================
-# ⚙️ Configuration
-# ================================================
+# Configuration
 HEARTBEAT_FILE = os.path.join("data", "heartbeats_log.jsonl")
 CACHE_FILE = os.path.join("server", "data", "incremental_cache.csv")
 MODEL_PATH = os.path.join("models", "risk_model.pkl")
@@ -34,10 +20,7 @@ RETRAIN_THRESHOLD = 500      # Number of new heartbeats required to retrain
 CHECK_INTERVAL = 30          # Check every 30 seconds
 LOCK = threading.Lock()      # Prevent concurrent retraining
 
-
-# ================================================
-# 🧠 Load only new heartbeat records
-# ================================================
+# Load only new heartbeat records
 def load_new_records():
     if not os.path.exists(HEARTBEAT_FILE):
         print("⚠️ No heartbeat log found.")
@@ -72,10 +55,7 @@ def load_new_records():
     print(f"📥 Loaded {len(df)} new heartbeat records.")
     return df
 
-
-# ================================================
-# 🧹 Merge cache + flatten summary
-# ================================================
+# Merge cache + flatten summary
 def update_cache(new_df):
     os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
     if os.path.exists(CACHE_FILE):
@@ -89,9 +69,7 @@ def update_cache(new_df):
     return df
 
 
-# ================================================
-# 🧠 Train Model
-# ================================================
+# Train Model
 def train_model(df):
     if df.empty:
         print("⚠️ No data available for training.")
@@ -131,10 +109,7 @@ def train_model(df):
     print(f"📊 Validation R² Score: {score:.3f}")
     return True
 
-
-# ================================================
-# 🔄 Incremental Retraining Logic
-# ================================================
+# Incremental Retraining Logic
 def retrain_incremental():
     with LOCK:
         try:
@@ -156,19 +131,14 @@ def retrain_incremental():
             return False
 
 
-# ================================================
-# 🧵 Background Watcher
-# ================================================
+# Background Watcher
 def watch_for_new_data():
     print(f"👀 Auto-retraining watcher started (interval={CHECK_INTERVAL}s, threshold={RETRAIN_THRESHOLD}).")
     while True:
         retrain_incremental()
         time.sleep(CHECK_INTERVAL)
 
-
-# ================================================
-# 🚀 Start Watcher Thread
-# ================================================
+# Start Watcher Thread
 def start_background_watcher():
     thread = threading.Thread(target=watch_for_new_data, daemon=True)
     thread.start()
@@ -179,7 +149,6 @@ if __name__ == "__main__":
     print("🔄 Starting autonomous incremental retraining daemon...")
     start_background_watcher()
 
-    # Keep alive (Ctrl+C to stop)
     try:
         while True:
             time.sleep(60)
