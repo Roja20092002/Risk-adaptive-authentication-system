@@ -1,9 +1,9 @@
 Risk-Adaptive Authentication System
-Overview
 
+##Overview
 Risk-Adaptive Authentication System is a Zero-Trust continuous authentication framework that continuously evaluates user behavior, computes risk scores, adapts session privileges, triggers MFA when required, and retrains itself using behavioral telemetry.
 
-Features
+## Features
 Zero-Trust Continuous Authentication
 Risk-Based Session Management
 Random Forest Risk Prediction
@@ -13,7 +13,9 @@ Real-Time Dashboard
 Behavioral Simulation Engine
 Dynamic Model Retraining
 Scalability Testing (10–500+ Clients)
-Architecture
+
+## Architecture
+
 Client Agents
       |
       v
@@ -56,7 +58,9 @@ Client Agents
                v
       Heartbeat Logs
        & Analytics
-Tech Stack
+
+## Tech Stack
+
 Python
 Flask
 Redis
@@ -65,7 +69,9 @@ Pandas
 NumPy
 Chart.js
 Matplotlib
-Project Structure
+
+## Project Structure
+
 risk_adaptive/
 ├── client/
 ├── ml/
@@ -76,7 +82,9 @@ risk_adaptive/
 ├── tests/
 ├── requirements.txt
 └── README.md
-Installation
+
+## Installation
+
 git clone <repository-url>
 cd risk_adaptive
 
@@ -89,26 +97,30 @@ sudo service redis-server start
 redis-cli ping
 
 Expected:
-
 PONG
 Running
+
 Authentication Server
 python -m server.server
+
 Dashboard
 python -m server.dashboard
+
 Run Simulations
 python -m server.run_scenarios
 
-Dashboard:
-
+## Dashboard:
 http://127.0.0.1:5050
-API Endpoints
+
+## API Endpoints
+
 Endpoint	Method
 /login	POST
 /heartbeat	POST
 /refresh	POST
 /resource	GET
-Simulation Scenarios
+
+## Simulation Scenarios
 S1_Normal
 S2_Drift
 S3_IPChange
