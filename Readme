@@ -1,32 +1,122 @@
-Risk-Adaptive Authentication System
+# Risk-Adaptive Authentication System
 
-Overview:
-Risk-Adaptive Authentication System is an integrated framework based on Zero-Trust principles. It performs continuous risk assessment, adjusts session states, triggers step-up authentication, and retrains itself using behavioral telemetry.
+## Overview
 
-Features:
-•	Flask API (Waitress hosted)
-•	Adaptive Risk Engine
-•	Real-time Dashboard (Chart.js)
-•	Simulation Engine (6 behavior scenarios)
-•	Scalability Testing (10–500 + clients)
-•	Dynamic ML Retraining
-•	Heartbeat Logging (latest + cumulative)
-•	Automated Waitress scaling
+Risk-Adaptive Authentication System is a Zero-Trust continuous authentication framework that dynamically evaluates user risk using behavioral telemetry. Instead of trusting a user after login, the system continuously monitors session behavior, calculates risk scores, adapts session privileges, triggers step-up authentication when necessary, and retrains itself using accumulated behavioral data.
 
-Directory Structure:
-RISK_ADAPTIVE/
-│
+---
+
+## Key Features
+
+* Continuous authentication based on Zero Trust principles
+* Dynamic risk assessment using behavioral telemetry
+* Hybrid risk computation (Machine Learning + Heuristic fallback)
+* Session adaptation based on risk levels
+* Step-up authentication (MFA triggers)
+* Redis-backed session management
+* Real-time monitoring dashboard
+* Dynamic model retraining from collected telemetry
+* Behavioral simulation engine
+* Scalability testing (10–500+ clients)
+* Heartbeat logging and analytics
+
+---
+
+## Architecture
+
+```text
+┌──────────────────────┐
+│   Client Agents      │
+│ (Simulated Users)    │
+└──────────┬───────────┘
+           │
+           │ Heartbeats
+           ▼
+┌──────────────────────┐
+│ Flask Authentication │
+│      API Server      │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│  Risk Evaluation     │
+│      Engine          │
+├──────────────────────┤
+│ Random Forest Model  │
+│ Heuristic Fallback   │
+│ Risk Computation     │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│ Session Adaptation   │
+├──────────────────────┤
+│ TTL Adjustment       │
+│ MFA Triggering       │
+│ Privilege Control    │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│ Redis Session Store  │
+└──────────┬───────────┘
+           │
+           ▼
+┌──────────────────────┐
+│ Dashboard & Metrics  │
+├──────────────────────┤
+│ Risk Distribution    │
+│ Session Analytics    │
+│ Scalability Metrics  │
+│ Trend Visualization  │
+└──────────────────────┘
+```
+
+---
+
+## Technology Stack
+
+### Backend
+
+* Python
+* Flask
+* Waitress
+
+### Machine Learning
+
+* Scikit-Learn
+* Random Forest Regressor
+* Joblib
+
+### Data Processing
+
+* Pandas
+* NumPy
+
+### Session Management
+
+* Redis
+
+### Visualization
+
+* Chart.js
+* Matplotlib
+
+### Testing & Simulation
+
+* Requests
+* Psutil
+
+---
+
+## Project Structure
+
+```text
+risk_adaptive/
+
 ├── client/
 │   ├── __init__.py
 │   └── generate_synthetic_data.py
-│
-├── data/
-│   ├── heartbeats_log_all.jsonl
-│   ├── heartbeats_log_latest.jsonl
-│   ├── heartbeats_log.csv
-│   ├── heartbeats_log.jsonl
-│   ├── server.log
-│   └── synthetic_sessions.csv
 │
 ├── ml/
 │   ├── __init__.py
@@ -39,22 +129,15 @@ RISK_ADAPTIVE/
 │   └── analyse_metrics.py
 │
 ├── server/
-│   ├── data/
-│   │   ├── metrics/
-│   │   │   ├── scalability_results.csv
-│   │   │   ├── scalability_results.xlsx
-│   │   │   ├── scalability_summary.json
-│   │   │   ├── scenario_metrics_20251203_215000.csv
-│   │   │   ├── scenario_summary_20251203_215000.csv
-│   │   ├── incremental_cache.csv
-│   │   └── last_offset.txt
 │   ├── __init__.py
 │   ├── config.py
 │   ├── dashboard.py
 │   ├── dynamic_train.py
 │   ├── risk_model.py
 │   ├── server.py
-│   └── run_scenarios.py
+│   ├── run_scenarios.py
+│   └── data/
+│       └── metrics/
 │
 ├── templates/
 │   └── dashboard.html
@@ -62,74 +145,263 @@ RISK_ADAPTIVE/
 ├── tests/
 │   └── plot_metrics.py
 │
-├── venv/
-│   (virtual environment)
-│
-├── risk_adaptive_metrics_20251027_202532.csv
-└── risk_adaptive_metrics_20251027_204832.csv
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
 
-Installation:
-1. Clone the repository
-git clone <your-repo-url>
+---
+
+## Installation
+
+### 1. Clone Repository
+
+```bash
+git clone <repository-url>
 cd risk_adaptive
-2. Create virtual environment and install dependencies
-python -m venv venv
-./venv/Scripts/activate  # Windows
+```
+
+### 2. Create Virtual Environment
+
+#### Windows
+
+```powershell
+py -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
-3. Start Redis
-In WSL:
+```
+
+### 4. Start Redis
+
+Using WSL:
+
+```bash
 sudo service redis-server start
-# Verify it started:
+```
+
+Verify:
+
+```bash
 redis-cli ping
-# Expected output: PONG
-4. Launch the full system
-python main.py
-This opens server, dashboard, simulator, and scalability test windows.
+```
 
-Running Manually:
-• API Server
-python -m waitress --listen=127.0.0.1:5000 server.server:app
-• Dashboard
+Expected output:
+
+```text
+PONG
+```
+
+---
+
+## Running the System
+
+### Start Authentication Server
+
+```bash
+python -m server.server
+```
+
+Runs on:
+
+```text
+http://127.0.0.1:5000
+```
+
+---
+
+### Start Dashboard
+
+```bash
 python -m server.dashboard
-• Run Scenarios
-python -m server.run_scenarios
-• Run Scalability Test
-python -m server.scalability_test
-• Dashboard
-Accessible at:
+```
+
+Dashboard:
+
+```text
 http://127.0.0.1:5050
-Displays: - Risk distribution - Active sessions - Real-time risk trend - Load curves - Scenario average risk - Scalability results - Spike detection
+```
 
-Simulation Scenarios:
-•	S1_Normal
-•	S2_Drift
-•	S3_IPChange
-•	S4_CPU
-•	S5_Attack
-•	S6_Recovery
-Agents login, send continuous heartbeats, and produce metrics.
+---
 
-Scalability Testing:
-Simulates 10/50/100/500 clients. Saves: - scalability_results.csv - scalability_results.xlsx - scalability_summary.json
+### Run Behavioral Simulations
 
-Located in:
+```bash
+python -m server.run_scenarios
+```
+
+Generates:
+
+* Heartbeat logs
+* Risk metrics
+* Scenario analytics
+* Dashboard data
+
+---
+
+## API Endpoints
+
+| Endpoint   | Method | Description                  |
+| ---------- | ------ | ---------------------------- |
+| /login     | POST   | User authentication          |
+| /heartbeat | POST   | Continuous telemetry updates |
+| /refresh   | POST   | Session refresh              |
+| /resource  | GET    | Protected resource access    |
+
+---
+
+## Simulation Scenarios
+
+The simulation engine models six behavioral situations:
+
+### S1_Normal
+
+Normal user behavior.
+
+### S2_Drift
+
+Gradual behavioral deviation.
+
+### S3_IPChange
+
+Unexpected IP address change.
+
+### S4_CPU
+
+Abnormal device resource utilization.
+
+### S5_Attack
+
+High-risk attack simulation.
+
+### S6_Recovery
+
+Return to normal behavior after risk mitigation.
+
+---
+
+## Scalability Testing
+
+The framework supports load testing with:
+
+* 10 Clients
+* 50 Clients
+* 100 Clients
+* 500+ Clients
+
+Generated outputs:
+
+```text
+scalability_results.csv
+scalability_results.xlsx
+scalability_summary.json
+```
+
+Stored under:
+
+```text
 server/data/metrics/
+```
 
-Data Logging:
-Latest session (dashboard)
+---
+
+## Data Logging
+
+### Latest Session Data
+
+```text
 data/heartbeats_log_latest.jsonl
+```
 
-Cumulative training data:
+Used for dashboard visualization.
+
+### Historical Training Data
+
+```text
 data/heartbeats_log_all.jsonl
+```
 
-Troubleshooting:
-• Redis not running
-Start using:
-redis-server
-• Excel error: openpyxl missing
+Used for incremental retraining.
+
+---
+
+## Dynamic Retraining
+
+The system continuously collects behavioral telemetry and periodically retrains the Random Forest model to improve risk prediction accuracy.
+
+Features:
+
+* Incremental dataset growth
+* Automated retraining
+* Model persistence using Joblib
+* Continuous learning workflow
+
+---
+
+## Dashboard Metrics
+
+The dashboard visualizes:
+
+* Risk distribution
+* Active session count
+* Average scenario risk
+* Risk trends over time
+* Scalability performance
+* Session state transitions
+* System load characteristics
+
+---
+
+## Troubleshooting
+
+### Redis Connection Error
+
+Start Redis:
+
+```bash
+sudo service redis-server start
+```
+
+Verify:
+
+```bash
+redis-cli ping
+```
+
+### Missing Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Dashboard Shows No Data
+
+Run simulations first:
+
+```bash
+python -m server.run_scenarios
+```
+
+### Excel Export Error
+
+Install:
+
+```bash
 pip install openpyxl
-• No metrics collected
-Ensure /health returns 200 and clients use 127.0.0.1.
-• High retries at 500 clients
-Add jitter:
-time.sleep(self.heartbeat_delay + random.uniform(0, 0.15))
+```
+
+---
+
+## Future Enhancements
+
+* Device fingerprinting
+* Behavioral biometrics integration
+* Explainable AI risk scoring
+* Distributed session storage
+* Kubernetes deployment
+* Real-time anomaly detection
+
